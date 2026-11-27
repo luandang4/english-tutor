@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import { useChangePassword, useLogout, useMe, useRenameMe } from '../../api/hooks'
 import { AudioSourceSelect, ErrorBox, Icon, PageHeader, PasswordInput, Spinner, SpeakButton } from '../../components/ui'
@@ -14,7 +14,6 @@ export function AccountPage() {
   const { data: me } = useMe()
   const logout = useLogout()
   const change = useChangePassword()
-  const navigate = useNavigate()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [theme, , setTheme] = useTheme()
@@ -33,7 +32,7 @@ export function AccountPage() {
         </div>
         <button
           className="btn danger"
-          onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login', { replace: true }) })}
+          onClick={() => logout.mutate(undefined, { onSettled: () => window.location.replace('/') })}
           disabled={logout.isPending}
         >
           <Icon name="arrowRight" size={16} /> Đăng xuất

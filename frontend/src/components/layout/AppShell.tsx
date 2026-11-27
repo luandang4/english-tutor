@@ -4,6 +4,7 @@ import { useDueCount, useMe } from '../../api/hooks'
 import type { Feature } from '../../api/types'
 import { contactText, useAccess } from '../../lib/access'
 import { useTheme } from '../../lib/theme'
+import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import '../../features/auth/auth.css'
 import { Loading } from '../ui'
 import { Icon, type IconName } from '../ui/Icon'
@@ -62,6 +63,7 @@ function ThemeToggle() {
 }
 
 export function AppShell() {
+  useDocumentTitle()
   const { data: me, isPending } = useMe()
   const location = useLocation()
   if (isPending) return <Loading />

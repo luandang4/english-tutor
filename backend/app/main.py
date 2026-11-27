@@ -3,12 +3,10 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
-from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
 
 from app.api.router import api_router
 from app.api.routes import live
@@ -19,6 +17,7 @@ from app.seed.topics import seed_topics
 from app.services import access, tasks
 from app.services.lessons import fail_stale_jobs
 from app.services.speech import tts
+from app.web import mount_frontend
 
 log = logging.getLogger("app")
 
@@ -70,44 +69,13 @@ def create_app() -> FastAPI:
     app.add_exception_handler(access.AccessError, _access_denied)
     app.include_router(api_router)
     app.include_router(live.router)
-    _mount_frontend(app, settings.frontend_dist)
+    mount_frontend(app, settings.frontend_dist)
     return app
 
 
 async def _access_denied(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, access.AccessError)
     return JSONResponse({"detail": str(exc)}, status_code=exc.status)
-
-
-# The app shell and service worker must be revalidated on every load so a new deploy reaches installed apps;
-# hashed files under /assets are immutable and keep the default caching.
-NO_CACHE = {"Cache-Control": "no-cache"}
-REVALIDATE = frozenset({"index.html", "sw.js", "manifest.webmanifest"})
-MEDIA_TYPES = {".webmanifest": "application/manifest+json"}
-
-
-def _cache(path: str) -> dict[str, str] | None:
-    return NO_CACHE if path in REVALIDATE else None
-
-
-def _mount_frontend(app: FastAPI, dist: Path) -> None:
-    """Serve the built React app; unknown non-API paths fall back to index.html (client-side routing)."""
-    index = dist / "index.html"
-    if not index.exists():
-        log.warning("Frontend build not found at %s — run `npm run build` in frontend/ (or use Vite dev)", dist)
-        return
-    root = dist.resolve()
-    files = {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()}  # whitelist of servable files
-    if (dist / "assets").exists():
-        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
-
-    @app.get("/{path:path}", include_in_schema=False)
-    async def spa(path: str) -> FileResponse:
-        if path.startswith(("api/", "ws/")):
-            raise HTTPException(404)
-        if path in files:
-            return FileResponse(root / path, media_type=MEDIA_TYPES.get(Path(path).suffix), headers=_cache(path))
-        return FileResponse(index, headers=NO_CACHE)
 
 
 app = create_app()

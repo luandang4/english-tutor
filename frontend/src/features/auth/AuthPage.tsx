@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useLogin, useMe, useRegister } from '../../api/hooks'
+import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { ErrorBox, Loading, PasswordInput, Spinner } from '../../components/ui'
 import { passwordStrongEnough } from '../../lib/password'
 import './auth.css'
@@ -12,6 +13,7 @@ function safeNext(raw: string | null): string {
 }
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
+  useDocumentTitle()
   const { data: me, isPending } = useMe()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))

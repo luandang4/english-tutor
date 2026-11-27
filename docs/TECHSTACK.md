@@ -66,8 +66,19 @@ frontend/src/
   components/      layout, bộ UI dùng chung
   features/        từng trang (hội thoại, bài học, ôn tập, tập viết, viết luận, quản trị, ...)
   lib/             âm thanh, tuỳ chọn, định dạng
+  public/          trang giới thiệu (landing) render sẵn cho SEO
   styles/          CSS token
 ```
+
+## Trang công khai (SEO)
+
+App (`index.html`) là SPA sau đăng nhập, đặt `noindex`. Trang duy nhất cho Google là trang giới thiệu (landing),
+render sẵn lúc build: `npm run build` = build app + build SSR `src/public/entry-server.tsx` +
+`scripts/prerender.mjs`, ghi ra `dist/site/` (`index.html`, `sitemap.xml`, `robots.txt`). `SITE_URL` (mặc định
+https://english-tutor.us.ci) dùng cho canonical, Open Graph và sitemap. Nội dung bài học **không** công khai.
+
+Backend (`app/web.py`): `/` là landing cho khách, là app khi có phiên đăng nhập hợp lệ; route của app trả app
+shell; đường dẫn lạ trả 404 thật.
 
 ## Triển khai
 
