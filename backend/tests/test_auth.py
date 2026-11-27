@@ -73,23 +73,6 @@ def test_login_rate_limit() -> None:
     lim.check("5.6.7.8")  # other clients unaffected
 
 
-async def test_create_user_works_while_signup_is_closed(app_client) -> None:  # noqa: ARG001
-    from app.db.session import SessionLocal
-    from app.services.auth import AuthError, create_user, register
-    from tests.conftest import set_system
-
-    set_system(registration_open=False)
-    async with SessionLocal() as session:
-        try:
-            await register(session, email="web@example.com", password="secret-pass-1", display_name="Web")
-            raise AssertionError("web sign-up should be closed")
-        except AuthError as e:
-            assert e.status == 403
-        user = await create_user(session, email="Admin@Example.com", password="secret-pass-1", display_name="Admin")
-    set_system(registration_open=True)
-    assert user.email == "admin@example.com"
-
-
 def test_rename_account(app_client) -> None:  # noqa: ANN001, ARG001
     c = new_user_client("rename@example.com", "Old Name")
     r = c.patch("/api/auth/me", json={"display_name": "  Nguyễn   Văn A "})

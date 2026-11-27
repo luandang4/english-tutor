@@ -93,7 +93,6 @@ class FeatureUsage(BaseModel):
 # ---------- admin ----------
 class SystemSettingsIO(BaseModel):
     features_enabled: dict[str, bool]
-    registration_open: bool
     upgrade_contact: str = Field(default="", max_length=300)
 
 
@@ -231,7 +230,6 @@ class MetaOut(BaseModel):
     scenarios: list[ScenarioOption]
     features: list[FeatureInfo]
     pronunciation_enabled: bool
-    registration_open: bool
 
 
 class TopicOut(ORM):

@@ -25,7 +25,7 @@ from app.models.pronunciation import PronunciationAttempt
 from app.models.user import AuthSession, User
 from app.models.vocab import VocabCard
 from app.models.writing import WritingTask
-from app.services import access, plans
+from app.services import plans
 
 OWNED_MODELS = (Lesson, WritingTask, VocabCard, ConversationSession, PronunciationAttempt)
 
@@ -48,8 +48,6 @@ def normalize_email(email: str) -> str:
 async def register(session: AsyncSession, *, email: str, password: str, display_name: str) -> User:
     """Self-service sign-up from the web. New accounts get the plan marked "default for new accounts" (none by
     default = wait for an admin to choose a plan), so open sign-up cannot be used to spend AI quota."""
-    if not await access.registration_open(session):
-        raise AuthError("Đăng ký tài khoản mới đang tắt.", 403)
     return await create_user(session, email=email, password=password, display_name=display_name)
 
 

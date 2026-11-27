@@ -34,7 +34,7 @@ def admin(app_client):  # noqa: ANN001, ANN201, ARG001
     c = new_user_client(email, "Root")
     make_admin(email)
     yield c
-    set_system(features_enabled=dict.fromkeys(ALL_FEATURES, True), registration_open=True, upgrade_contact="")
+    set_system(features_enabled=dict.fromkeys(ALL_FEATURES, True), upgrade_contact="")
     grant_new_users(TEST_PLAN)
 
 
@@ -290,11 +290,11 @@ def test_admin_cannot_lock_or_demote_themselves(admin) -> None:
     assert admin.patch(f"/api/admin/users/{me['id']}", json={"is_active": False}).status_code == 400
 
 
-def test_registration_switch(admin) -> None:
-    set_system(registration_open=False)
-    assert admin.get("/api/meta").json()["registration_open"] is False
+def test_registration_is_always_open(admin) -> None:
+    set_system(registration_open=False)  # an old stored switch is ignored
+    assert "registration_open" not in admin.get("/api/meta").json()
     body = {"email": "late@example.com", "password": "correct-horse-1", "display_name": "Late"}
-    assert UserClient().post("/api/auth/register", json=body).status_code == 403
+    assert UserClient().post("/api/auth/register", json=body).status_code == 201
 
 
 def test_weak_password_rejected(app_client) -> None:  # noqa: ARG001

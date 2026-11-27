@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 
-import { useLogin, useMe, useMeta, useRegister } from '../../api/hooks'
+import { useLogin, useMe, useRegister } from '../../api/hooks'
 import { ErrorBox, Loading, PasswordInput, Spinner } from '../../components/ui'
 import { passwordStrongEnough } from '../../lib/password'
 import './auth.css'
@@ -13,7 +13,6 @@ function safeNext(raw: string | null): string {
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const { data: me, isPending } = useMe()
-  const { data: meta } = useMeta()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
   const navigate = useNavigate()
@@ -27,7 +26,6 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   if (me) return <Navigate to={next} replace />
 
   const isLogin = mode === 'login'
-  const closed = !isLogin && meta?.registration_open === false
   const mutation = isLogin ? login : register
   const submit = (e: { preventDefault(): void }) => {
     e.preventDefault()
@@ -88,8 +86,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           placeholder={isLogin ? '••••••••' : 'Ít nhất 8 ký tự, có chữ và số'}
         />
 
-        {closed && <div className="alert info">Đăng ký tài khoản mới đang tạm đóng. Hãy liên hệ admin.</div>}
-        {!isLogin && !closed && (
+        {!isLogin && (
           <p className="small muted">Tài khoản mới cần admin duyệt trước khi dùng các tính năng học.</p>
         )}
         {mutation.error && <ErrorBox error={mutation.error} />}
@@ -97,7 +94,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <button
           className="btn primary auth-submit"
           type="submit"
-          disabled={mutation.isPending || (!isLogin && (closed || !passwordStrongEnough(password)))}
+          disabled={mutation.isPending || (!isLogin && !passwordStrongEnough(password))}
         >
           {mutation.isPending && <Spinner small />}
           {isLogin ? 'Đăng nhập' : 'Tạo tài khoản'}

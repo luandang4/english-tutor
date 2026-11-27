@@ -45,20 +45,6 @@ export function SystemTab({ features }: { features: FeatureInfo[] }) {
       </div>
       <p className="small muted">Tắt ở đây là phanh khẩn cấp. Giới hạn lượt dùng nằm trong từng gói (tab Gói).</p>
 
-      <div className="admin-row">
-        <label className="toggle">
-          <input
-            type="checkbox"
-            checked={current.registration_open}
-            onChange={(e) => update({ registration_open: e.target.checked })}
-          />
-          <span className="switch" aria-hidden="true" />
-          <span>
-            Cho phép đăng ký tài khoản mới
-            <small>Người mới phải chờ admin chọn gói (trừ khi có gói được đánh dấu mặc định cho tài khoản mới).</small>
-          </span>
-        </label>
-      </div>
 
       <label className="field">
         Thông tin liên hệ nâng gói

@@ -39,17 +39,15 @@ AccessStatus = Literal["admin", "active", "pending", "expired", "locked"]
 @dataclass
 class SystemSettings:
     features_enabled: dict[str, bool] = field(default_factory=lambda: dict.fromkeys(ALL_FEATURES, True))
-    registration_open: bool = True
     upgrade_contact: str = ""  # shown to users who hit a limit (Zalo, email...)
 
     @classmethod
     def from_dict(cls, data: dict | None) -> "SystemSettings":
-        """Unknown / old keys (default_features, daily_limits) are ignored."""
+        """Unknown / old keys (default_features, daily_limits, registration_open) are ignored."""
         s = cls()
         data = data or {}
         enabled = data.get("features_enabled", {})
         s.features_enabled.update({k: bool(v) for k, v in enabled.items() if k in ALL_FEATURES})
-        s.registration_open = bool(data.get("registration_open", s.registration_open))
         s.upgrade_contact = str(data.get("upgrade_contact") or "").strip()[:300]
         return s
 
@@ -74,11 +72,6 @@ async def save_system(session: AsyncSession, settings: SystemSettings) -> System
         row.value = asdict(settings)
     await session.commit()
     return settings
-
-
-async def registration_open(session: AsyncSession) -> bool:
-    """Web sign-up is controlled by the admin switch (new accounts still wait for a plan)."""
-    return (await get_system(session)).registration_open
 
 
 # ---------- calendar (app timezone) ----------

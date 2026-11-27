@@ -22,9 +22,7 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 
 
 def _system_out(s: access.SystemSettings) -> SystemSettingsIO:
-    return SystemSettingsIO(
-        features_enabled=s.features_enabled, registration_open=s.registration_open, upgrade_contact=s.upgrade_contact
-    )
+    return SystemSettingsIO(features_enabled=s.features_enabled, upgrade_contact=s.upgrade_contact)
 
 
 # ---------- system ----------

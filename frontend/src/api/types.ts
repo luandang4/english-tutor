@@ -55,7 +55,6 @@ export interface FeatureUsage extends FeatureInfo {
 // ---------- admin ----------
 export interface SystemSettings {
   features_enabled: Record<Feature, boolean>
-  registration_open: boolean
   upgrade_contact: string
 }
 
@@ -179,7 +178,6 @@ export interface Meta {
   scenarios: ScenarioOption[]
   features: FeatureInfo[]
   pronunciation_enabled: boolean
-  registration_open: boolean
 }
 
 export interface Topic {

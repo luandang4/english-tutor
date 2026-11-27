@@ -8,7 +8,6 @@ from app.core.config import get_settings
 from app.core.constants import FEATURE_INFO, Skill
 from app.models.topic import Topic
 from app.schemas.api import FeatureInfo, MetaOut, PhraseOut, ScenarioOption, TopicOut, level_options
-from app.services import access
 from app.services.conversation.scenarios import SCENARIOS, Phrase, Scenario
 
 router = APIRouter(tags=["catalog"])
@@ -20,13 +19,12 @@ async def health() -> dict[str, str]:
 
 
 @router.get("/meta", response_model=MetaOut)
-async def meta(session: SessionDep) -> MetaOut:
+async def meta() -> MetaOut:
     return MetaOut(
         levels=level_options(),
         scenarios=[_scenario_option(k, v) for k, v in SCENARIOS.items()],
         features=[FeatureInfo(value=k, **v) for k, v in FEATURE_INFO.items()],
         pronunciation_enabled=get_settings().azure_enabled,
-        registration_open=await access.registration_open(session),
     )
 
 
