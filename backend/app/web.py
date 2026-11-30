@@ -61,7 +61,7 @@ def mount_frontend(app: FastAPI, dist: Path) -> None:
     if (dist / "assets").exists():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
 
-    @app.get("/{path:path}", include_in_schema=False)
+    @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)  # HEAD: crawlers, SEO checkers
     async def frontend(path: str, request: Request) -> Response:
         if path.startswith(("api/", "ws/")):
             raise HTTPException(404)

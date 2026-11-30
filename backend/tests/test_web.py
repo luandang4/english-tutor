@@ -63,3 +63,6 @@ def test_app_routes_and_real_404(web: TestClient) -> None:
     assert missing.status_code == 404 and missing.text == "APP"  # the app draws its "not found" page
     assert web.get("/api/nothing").status_code == 404
     assert web.get("/sw.js").headers["cache-control"] == "no-cache"
+    head = web.head("/")  # crawlers and SEO checkers send HEAD
+    assert head.status_code == 200 and head.content == b"" and head.headers["content-type"].startswith("text/html")
+    assert web.head("/khong-ton-tai").status_code == 404
