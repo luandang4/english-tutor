@@ -34,7 +34,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // public.html is only the template of the prerendered landing page (removed after prerendering)
-        globIgnores: ['public.html', 'site/**', 'og-image.png'],
+        globIgnores: ['public.html', 'site/**', 'og-image.png', 'google*.html'],
         navigateFallback: '/index.html',
         // Served by the backend, not the app shell: "/" (landing page for visitors, the app for signed-in
         // users), robots.txt and sitemap.xml
